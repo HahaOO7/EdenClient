@@ -8,7 +8,7 @@ import at.haha007.edenclient.utils.config.wrappers.StringList;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -53,7 +53,7 @@ public class WordHighlighter {
     }
 
     private void registerCommand(String name) {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal(name);
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal(name);
         node.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
             sendModMessage(enabled ? "Enabled WordHighlighter!" : "Disabled WordHighlighter!");
@@ -143,7 +143,7 @@ public class WordHighlighter {
 
     private Style getStyleFromFormattingCode(String input) {
         return Style.EMPTY.applyFormats(input.chars().mapToObj(c -> (char) c).
-                map(ChatFormatting::getByCode).filter(Objects::nonNull).toList().toArray(new ChatFormatting[0]));
+                map(ChatFormatting::getByCode).filter(Objects::nonNull).toArray(ChatFormatting[]::new));
     }
 
     private void listWords() {

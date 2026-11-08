@@ -16,7 +16,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.logging.LogUtils;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -200,7 +200,7 @@ public class PathTimer {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> command = literal("epathtimer");
+        LiteralArgumentBuilder<ClientSuggestionProvider> command = literal("epathtimer");
         command.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
             if (enabled) {
@@ -334,8 +334,8 @@ public class PathTimer {
         }
     }
 
-    private @NonNull LiteralArgumentBuilder<FabricClientCommandSource> createCheckpointCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> checkpointCommand = literal("checkpoint").executes(_ -> {
+    private @NonNull LiteralArgumentBuilder<ClientSuggestionProvider> createCheckpointCommand() {
+        LiteralArgumentBuilder<ClientSuggestionProvider> checkpointCommand = literal("checkpoint").executes(_ -> {
             if (checkpointsEnabled) {
                 checkpointsEnabled = false;
                 PlayerUtils.sendModMessage("Checkpoint areas disabled.");
@@ -346,8 +346,8 @@ public class PathTimer {
             return 1;
         });
 
-        LiteralArgumentBuilder<FabricClientCommandSource> addCommand = literal("add");
-        List<ArgumentBuilder<FabricClientCommandSource, ?>> addCmds = BlockArea.commands((_, area) -> {
+        LiteralArgumentBuilder<ClientSuggestionProvider> addCommand = literal("add");
+        List<ArgumentBuilder<ClientSuggestionProvider, ?>> addCmds = BlockArea.commands((_, area) -> {
             Path path = loadedPath();
             if (path == null) {
                 PlayerUtils.sendModMessage("No path loaded. Set a path key first.");
@@ -358,12 +358,12 @@ public class PathTimer {
             loadedPath.add(savableArea);
             PlayerUtils.sendModMessage("Added checkpoint area.");
         });
-        for (ArgumentBuilder<FabricClientCommandSource, ?> addCmd : addCmds) {
+        for (ArgumentBuilder<ClientSuggestionProvider, ?> addCmd : addCmds) {
             addCommand.then(addCmd);
         }
         checkpointCommand.then(addCommand);
 
-        RequiredArgumentBuilder<FabricClientCommandSource, Integer> insertCommand = argument("checkpoint", IntegerArgumentType.integer(1))
+        RequiredArgumentBuilder<ClientSuggestionProvider, Integer> insertCommand = argument("checkpoint", IntegerArgumentType.integer(1))
                 .suggests((_, b) -> {
                     Path path = loadedPath();
                     if (path == null) return b.buildFuture();
@@ -374,7 +374,7 @@ public class PathTimer {
                     return b.buildFuture();
                 });
 
-        List<ArgumentBuilder<FabricClientCommandSource, ?>> insertCmds = BlockArea.commands((context, area) -> {
+        List<ArgumentBuilder<ClientSuggestionProvider, ?>> insertCmds = BlockArea.commands((context, area) -> {
             Path path = loadedPath();
             if (path == null) {
                 PlayerUtils.sendModMessage("No path loaded. Set a path key first.");
@@ -387,7 +387,7 @@ public class PathTimer {
             PlayerUtils.sendModMessage("Added checkpoint area.");
 
         });
-        for (ArgumentBuilder<FabricClientCommandSource, ?> insertCmd : insertCmds) {
+        for (ArgumentBuilder<ClientSuggestionProvider, ?> insertCmd : insertCmds) {
             insertCommand.then(insertCmd);
         }
         checkpointCommand.then(literal("insert").then(insertCommand));

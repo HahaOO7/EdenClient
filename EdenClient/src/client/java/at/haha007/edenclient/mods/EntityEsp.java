@@ -13,7 +13,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import at.haha007.edenclient.render.EdenColor;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -78,8 +78,8 @@ public class EntityEsp {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("eentityesp");
-        LiteralArgumentBuilder<FabricClientCommandSource> toggle = literal("toggle");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("eentityesp");
+        LiteralArgumentBuilder<ClientSuggestionProvider> toggle = literal("toggle");
         toggle.executes(_ -> {
             enabled = !enabled;
             sendModMessage(enabled ? "EntityEsp enabled" : "EntityEsp disabled");
@@ -128,11 +128,11 @@ public class EntityEsp {
         register(cmd, "EntityEsp allows for all entities of any specific type(s) to be surrounded by x-ray bounding boxes.");
     }
 
-    RequiredArgumentBuilder<FabricClientCommandSource, Integer> arg(String key) {
+    RequiredArgumentBuilder<ClientSuggestionProvider, Integer> arg(String key) {
         return argument(key, IntegerArgumentType.integer(0, 255));
     }
 
-    private int setColor(CommandContext<FabricClientCommandSource> c) {
+    private int setColor(CommandContext<ClientSuggestionProvider> c) {
         this.red = c.getArgument("r", Integer.class) / 256f;
         this.green = c.getArgument("g", Integer.class) / 256f;
         this.blue = c.getArgument("b", Integer.class) / 256f;

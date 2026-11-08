@@ -6,10 +6,10 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import dev.xpple.clientarguments.arguments.CBlockPosArgument;
-import dev.xpple.clientarguments.arguments.CCoordinates;
+import at.haha007.edenclient.command.argument.ClientBlockPosArgument;
+import at.haha007.edenclient.command.argument.ClientCoordinates;
 import lombok.Getter;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -127,21 +127,21 @@ public class CylinderArea implements BlockArea {
         return stream.limit((long) box.getXSpan() * box.getYSpan() * box.getZSpan()).filter(Objects::nonNull);
     }
 
-    private static CylinderArea fromCommand(CommandContext<FabricClientCommandSource> context, String keyCenter, String keyRadius, String keyHeight) {
+    private static CylinderArea fromCommand(CommandContext<ClientSuggestionProvider> context, String keyCenter, String keyRadius, String keyHeight) {
         double radius = DoubleArgumentType.getDouble(context, keyRadius);
-        BlockPos center = CBlockPosArgument.getBlockPos(context, keyCenter);
+        BlockPos center = ClientBlockPosArgument.getBlockPos(context, keyCenter);
         int height = IntegerArgumentType.getInteger(context, keyHeight);
         return new CylinderArea(center, height, radius);
     }
 
-    public static RequiredArgumentBuilder<FabricClientCommandSource, CCoordinates> command(
+    public static RequiredArgumentBuilder<ClientSuggestionProvider, ClientCoordinates> command(
             String keyCenter,
             String keyRadius,
             String keyHeight,
-            BiConsumer<CommandContext<FabricClientCommandSource>, CylinderArea> executor) {
-        RequiredArgumentBuilder<FabricClientCommandSource, CCoordinates> center = CommandManager.argument(keyCenter, CBlockPosArgument.blockPos());
-        RequiredArgumentBuilder<FabricClientCommandSource, Double> radius = CommandManager.argument(keyRadius, DoubleArgumentType.doubleArg(1));
-        RequiredArgumentBuilder<FabricClientCommandSource, Integer> height = CommandManager.argument(keyHeight, IntegerArgumentType.integer(1));
+            BiConsumer<CommandContext<ClientSuggestionProvider>, CylinderArea> executor) {
+        RequiredArgumentBuilder<ClientSuggestionProvider, ClientCoordinates> center = CommandManager.argument(keyCenter, ClientBlockPosArgument.blockPos());
+        RequiredArgumentBuilder<ClientSuggestionProvider, Double> radius = CommandManager.argument(keyRadius, DoubleArgumentType.doubleArg(1));
+        RequiredArgumentBuilder<ClientSuggestionProvider, Integer> height = CommandManager.argument(keyHeight, IntegerArgumentType.integer(1));
 
         height.executes(c -> {
             CylinderArea area = fromCommand(c, keyCenter, keyRadius, keyHeight);

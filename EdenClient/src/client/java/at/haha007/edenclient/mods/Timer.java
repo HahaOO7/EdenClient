@@ -5,7 +5,7 @@ import at.haha007.edenclient.callbacks.PlayerTickCallback;
 import at.haha007.edenclient.utils.PlayerUtils;
 import at.haha007.edenclient.utils.config.PerWorldConfig;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -31,7 +31,7 @@ public class Timer {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> command = literal("etimer");
+        LiteralArgumentBuilder<ClientSuggestionProvider> command = literal("etimer");
 
         command.then(literal("start").executes(_ -> {
             if (enabled) {

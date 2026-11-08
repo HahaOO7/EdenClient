@@ -50,7 +50,6 @@ dependencies {
     // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     //Annotations
     implementation project(":EcAnnotations")
@@ -62,8 +61,6 @@ dependencies {
     implementation include("net.kyori:adventure-api:${project.adventure_version}")
     implementation include("net.kyori:adventure-text-serializer-gson:${project.adventure_version}")
     implementation include("net.kyori:adventure-text-serializer-plain:${project.adventure_version}")
-
-    include implementation("dev.xpple:clientarguments:${project.clientarguments_version}")
 
     //yaml
     include implementation("tools.jackson.dataformat:jackson-dataformat-yaml:${project.jackson_version}")

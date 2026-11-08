@@ -3,11 +3,13 @@ package at.haha007.edenclient.mixin;
 import at.haha007.edenclient.EdenClient;
 import at.haha007.edenclient.callbacks.*;
 import at.haha007.edenclient.command.CommandManager;
+import at.haha007.edenclient.mods.EdenStorageMod;
+import at.haha007.edenclient.network.EdenStoragePayload;
 import at.haha007.edenclient.utils.ContainerInfo;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.suggestion.Suggestions;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -17,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketUtils;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -64,7 +67,7 @@ public abstract class ClientPacketListenerMixin {
         if (!CommandManager.isClientSideCommand(command.split(" ")[0])) return;
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection == null) return;
-        FabricClientCommandSource suggestionsProvider = (FabricClientCommandSource) connection.getSuggestionsProvider();
+        ClientSuggestionProvider suggestionsProvider = connection.getSuggestionsProvider();
         CommandManager.execute(command, suggestionsProvider);
         ci.cancel();
     }
@@ -74,7 +77,7 @@ public abstract class ClientPacketListenerMixin {
         if (!CommandManager.isClientSideCommand(command.split(" ")[0])) return;
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection == null) return;
-        FabricClientCommandSource suggestionsProvider = (FabricClientCommandSource) connection.getSuggestionsProvider();
+        ClientSuggestionProvider suggestionsProvider = connection.getSuggestionsProvider();
         CommandManager.execute(command, suggestionsProvider);
         ci.cancel();
     }
@@ -158,9 +161,17 @@ public abstract class ClientPacketListenerMixin {
         }
     }
 
+    @Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
+    private void onCustomPayload(CustomPacketPayload payload, CallbackInfo ci) {
+        if (payload instanceof EdenStoragePayload storagePayload) {
+            EdenStorageMod.handlePayload(storagePayload);
+            ci.cancel();
+        }
+    }
+
     @Unique
     @SuppressWarnings("unchecked")
     private void ecAddCommands() {
-        CommandManager.register((CommandDispatcher<FabricClientCommandSource>) (Object) commands);
+        CommandManager.register((CommandDispatcher<ClientSuggestionProvider>) (Object) commands);
     }
 }

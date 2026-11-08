@@ -7,8 +7,8 @@ import at.haha007.edenclient.utils.PlayerUtils;
 import at.haha007.edenclient.utils.config.ConfigSubscriber;
 import at.haha007.edenclient.utils.config.PerWorldConfig;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import dev.xpple.clientarguments.arguments.CAngleArgument;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import at.haha007.edenclient.command.argument.ClientAngleArgument;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
@@ -31,7 +31,7 @@ public class AutoFish {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal("eautofish");
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal("eautofish");
         node.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
             PlayerUtils.sendModMessage((enabled ? "AutoFish enabled" : "AutoFish disabled"));
@@ -40,8 +40,8 @@ public class AutoFish {
         node.then(literal("turn").executes(_ -> {
                     PlayerUtils.sendModMessage("Turning %.2f after fish".formatted(turn));
                     return 1;
-                }).then(argument("turn", CAngleArgument.angle()).executes(c -> {
-                    turn = CAngleArgument.getAngle(c, "turn");
+                }).then(argument("turn", ClientAngleArgument.angle()).executes(c -> {
+                    turn = ClientAngleArgument.getAngle(c, "turn");
                     PlayerUtils.sendModMessage("Turn after fish changed to " + turn);
                     return 1;
                 }))

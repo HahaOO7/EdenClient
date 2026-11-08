@@ -1,7 +1,8 @@
 package at.haha007.edenclient.mods;
 
+import at.haha007.edenclient.EdenClient;
 import at.haha007.edenclient.annotations.Mod;
-import at.haha007.edenclient.callbacks.LeaveWorldCallback;
+import at.haha007.edenclient.command.argument.ClientBlockPosArgument;
 import at.haha007.edenclient.network.EdenStoragePayload;
 import at.haha007.edenclient.utils.PlayerUtils;
 import com.google.common.io.ByteArrayDataOutput;
@@ -10,21 +11,20 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.logging.LogUtils;
-import dev.xpple.clientarguments.arguments.CBlockPosArgument;
-import dev.xpple.clientarguments.arguments.CItemArgument;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NonNull;
 import tools.jackson.databind.JsonNode;
@@ -44,38 +44,40 @@ import static at.haha007.edenclient.command.CommandManager.*;
 
 @Mod
 public class EdenStorageMod {
-    private static boolean payloadTypeRegistered = false;
 
     public EdenStorageMod() {
-        registerPayloadTypes();
-
-        // 2. Set up the receiver
-        ClientPlayNetworking.registerGlobalReceiver(EdenStoragePayload.TYPE, (payload, _) -> {
-            String serverMsg = payload.esPayloadType();
-            byte[] data = payload.data();
-            if (serverMsg.equals("store_data")) {
-                storageDataUpdated(data);
-            }
-        });
-
-        LeaveWorldCallback.EVENT.register(this::leaveWorld, getClass());
         registerCommand();
     }
 
-    private static synchronized void registerPayloadTypes() {
-        if (payloadTypeRegistered) return;
-        PayloadTypeRegistry.clientboundPlay().register(EdenStoragePayload.TYPE, EdenStoragePayload.CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(EdenStoragePayload.TYPE, EdenStoragePayload.CODEC);
-        payloadTypeRegistered = true;
+    public static void handlePayload(EdenStoragePayload payload) {
+        String serverMsg = payload.esPayloadType();
+        byte[] data = payload.data();
+        if (serverMsg.equals("store_data")) {
+            EdenStorageMod mod = EdenClient.getMod(EdenStorageMod.class);
+            if (mod == null) {
+                LogUtils.getLogger().warn("EdenStorageMod is not loaded, cannot handle payload");
+                return;
+            }
+            mod.storageDataUpdated(data);
+        }
+    }
+
+    private static void sendPayload(CustomPacketPayload payload) {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        if (connection == null) {
+            LogUtils.getLogger().warn("Connection is null, cannot send payload");
+            return;
+        }
+        connection.send(new ServerboundCustomPayloadPacket(payload));
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> request = literal("request")
+        LiteralArgumentBuilder<ClientSuggestionProvider> request = literal("request")
                 .then(argument("world", StringArgumentType.word())
-                        .then(argument("pos", CBlockPosArgument.blockPos())
+                        .then(argument("pos", ClientBlockPosArgument.blockPos())
                                 .executes(context -> {
                                     String world = StringArgumentType.getString(context, "world");
-                                    BlockPos pos = CBlockPosArgument.getBlockPos(context, "pos");
+                                    BlockPos pos = ClientBlockPosArgument.getBlockPos(context, "pos");
                                     int x = pos.getX();
                                     int y = pos.getY();
                                     int z = pos.getZ();
@@ -86,7 +88,7 @@ public class EdenStorageMod {
                                     output.writeInt(x);
                                     output.writeInt(y);
                                     output.writeInt(z);
-                                    ClientPlayNetworking.send(new EdenStoragePayload("store_request", output.toByteArray()));
+                                    sendPayload(new EdenStoragePayload("store_request", output.toByteArray()));
                                     return 1;
                                 })));
 
@@ -96,12 +98,12 @@ public class EdenStorageMod {
             return;
         }
         CommandBuildContext context = CommandBuildContext.simple(nh.registryAccess(), nh.enabledFeatures());
-        LiteralArgumentBuilder<FabricClientCommandSource> swap = literal("swap")
+        LiteralArgumentBuilder<ClientSuggestionProvider> swap = literal("swap")
                 .then(argument("slot", IntegerArgumentType.integer())
-                        .then(argument("item", CItemArgument.itemStack(context))
+                        .then(argument("item", ItemArgument.item(context))
                                 .executes(c -> {
                                     int slot = IntegerArgumentType.getInteger(c, "slot");
-                                    ItemInput item = CItemArgument.getItemStackArgument(c, "item");
+                                    ItemInput item = ItemArgument.getItem(c, "item");
                                     ItemStack stack = item.createItemStack(1);
                                     stack.setCount(stack.getMaxStackSize());
 
@@ -109,36 +111,32 @@ public class EdenStorageMod {
                                          DataOutputStream dos = new DataOutputStream(bos)) {
                                         dos.writeInt(slot);
                                         dos.write(itemStackToBytes(stack));
-                                        ClientPlayNetworking.send(new EdenStoragePayload("swap_slot", bos.toByteArray()));
+                                        sendPayload(new EdenStoragePayload("swap_slot", bos.toByteArray()));
                                     } catch (IOException e) {
                                         throw new RuntimeException(e);
                                     }
                                     return 1;
                                 })));
 
-        LiteralArgumentBuilder<FabricClientCommandSource> restock = literal("restock")
+        LiteralArgumentBuilder<ClientSuggestionProvider> restock = literal("restock")
                 .then(argument("slot", IntegerArgumentType.integer())
                         .executes(c -> {
                             int slot = IntegerArgumentType.getInteger(c, "slot");
                             try (ByteArrayOutputStream bos = new ByteArrayOutputStream();
                                  DataOutputStream dos = new DataOutputStream(bos)) {
                                 dos.writeInt(slot);
-                                ClientPlayNetworking.send(new EdenStoragePayload("restock_slot", bos.toByteArray()));
+                                sendPayload(new EdenStoragePayload("restock_slot", bos.toByteArray()));
                             } catch (IOException e) {
                                 throw new RuntimeException(e);
                             }
                             return 1;
                         }));
 
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal("estorage");
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal("estorage");
         node.then(request);
         node.then(swap);
         node.then(restock);
         register(node, "Ensures blocks are broken with silk touch.");
-    }
-
-    private void leaveWorld() {
-        ClientPlayNetworking.unregisterGlobalReceiver(EdenStoragePayload.TYPE.id());
     }
 
     public static byte[] decompress(byte[] compressedData) throws IOException {

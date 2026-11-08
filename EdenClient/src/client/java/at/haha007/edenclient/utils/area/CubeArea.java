@@ -3,9 +3,9 @@ package at.haha007.edenclient.utils.area;
 import at.haha007.edenclient.command.CommandManager;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import dev.xpple.clientarguments.arguments.CBlockPosArgument;
-import dev.xpple.clientarguments.arguments.CCoordinates;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import at.haha007.edenclient.command.argument.ClientBlockPosArgument;
+import at.haha007.edenclient.command.argument.ClientCoordinates;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -112,31 +112,15 @@ public record CubeArea(BoundingBox box) implements BlockArea {
         return stream.limit((long) box.getXSpan() * box.getYSpan() * box.getZSpan()).filter(Objects::nonNull);
     }
 
-    /**
-     * parses a CubeArea from a command
-     *
-     * @param context The CommandContext with the provided positions
-     * @param key1    the key of the first position
-     * @param key2    the key of the second position
-     * @return the parsed CubeArea
-     */
-    private static CubeArea fromCommand(CommandContext<FabricClientCommandSource> context, String key1, String key2) {
-        BlockPos pos1 = CBlockPosArgument.getBlockPos(context, key1);
-        BlockPos pos2 = CBlockPosArgument.getBlockPos(context, key2);
+    private static CubeArea fromCommand(CommandContext<ClientSuggestionProvider> context, String key1, String key2) {
+        BlockPos pos1 = ClientBlockPosArgument.getBlockPos(context, key1);
+        BlockPos pos2 = ClientBlockPosArgument.getBlockPos(context, key2);
         return new CubeArea(pos1, pos2);
     }
 
-    /**
-     * Generates a RequiredArgumentBuilder object for a command with two position arguments.
-     *
-     * @param pos1     the name of the first position argument
-     * @param pos2     the name of the second position argument
-     * @param executor a consumer that accepts a CommandContext object and performs some action
-     * @return the generated RequiredArgumentBuilder object
-     */
-    public static RequiredArgumentBuilder<FabricClientCommandSource, CCoordinates> command(String pos1, String pos2, BiConsumer<CommandContext<FabricClientCommandSource>, CubeArea> executor) {
-        RequiredArgumentBuilder<FabricClientCommandSource, CCoordinates> a = CommandManager.argument(pos1, CBlockPosArgument.blockPos());
-        RequiredArgumentBuilder<FabricClientCommandSource, CCoordinates> b = CommandManager.argument(pos2, CBlockPosArgument.blockPos());
+    public static RequiredArgumentBuilder<ClientSuggestionProvider, ClientCoordinates> command(String pos1, String pos2, BiConsumer<CommandContext<ClientSuggestionProvider>, CubeArea> executor) {
+        RequiredArgumentBuilder<ClientSuggestionProvider, ClientCoordinates> a = CommandManager.argument(pos1, ClientBlockPosArgument.blockPos());
+        RequiredArgumentBuilder<ClientSuggestionProvider, ClientCoordinates> b = CommandManager.argument(pos2, ClientBlockPosArgument.blockPos());
         b = b.executes(c -> {
             CubeArea area = fromCommand(c, pos1, pos2);
             executor.accept(c, area);

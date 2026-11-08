@@ -13,7 +13,7 @@ import at.haha007.edenclient.utils.config.ConfigSubscriber;
 import at.haha007.edenclient.utils.config.PerWorldConfig;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.logging.LogUtils;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -362,7 +362,7 @@ public class Excavator {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = CommandManager.literal("eexcavate");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = CommandManager.literal("eexcavate");
         var off = CommandManager.literal("off");
         var on = CommandManager.literal("on");
         var toggle = CommandManager.literal("toggle");
@@ -419,7 +419,7 @@ public class Excavator {
         cmd.then(on);
         cmd.then(toggle);
 
-        LiteralArgumentBuilder<FabricClientCommandSource> areaCmd = CommandManager.literal("area");
+        LiteralArgumentBuilder<ClientSuggestionProvider> areaCmd = CommandManager.literal("area");
         var cmds = BlockArea.commands((_, a) -> {
             setArea(a);
             PlayerUtils.sendModMessage("Updated area. Use '/eexcavate on' to start.");

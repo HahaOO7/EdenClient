@@ -20,7 +20,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.logging.LogUtils;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -93,7 +94,11 @@ public class ChestShopMod {
     }
 
     private void checkForShops(LocalPlayer player, int radius) {
-        ChunkSource cm = Minecraft.getInstance().level.getChunkSource();
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        ChunkSource cm = level.getChunkSource();
         ChunkPos.rangeClosed(player.chunkPosition(), radius).forEach(cp -> checkForShops(cm, cp));
     }
 
@@ -102,7 +107,7 @@ public class ChestShopMod {
     }
 
     private void registerCommand(String name) {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal(name);
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal(name);
 
         node.then(literal("clear").executes(c -> {
             shops.clear();
@@ -431,13 +436,13 @@ public class ChestShopMod {
         return EdenClient.getMod(DataFetcher.class).getPlayerWarps().getWarps().stream().min(Comparator.comparingDouble(e -> e.pos().distSqr(pos)));
     }
 
-    private CompletableFuture<Suggestions> suggestSell(CommandContext<FabricClientCommandSource> context, SuggestionsBuilder suggestionsBuilder) {
+    private CompletableFuture<Suggestions> suggestSell(CommandContext<ClientSuggestionProvider> context, SuggestionsBuilder suggestionsBuilder) {
         ChestShopItemNames itemNameMap = EdenClient.getMod(DataFetcher.class).getChestShopItemNames();
         shops.values().forEach(s -> s.stream().filter(ChestShopEntry::canSell).map(entry -> itemNameMap.getLongName(entry.getItem())).filter(Objects::nonNull).forEach(suggestionsBuilder::suggest));
         return suggestionsBuilder.buildFuture();
     }
 
-    private CompletableFuture<Suggestions> suggestBuy(CommandContext<FabricClientCommandSource> context, SuggestionsBuilder suggestionsBuilder) {
+    private CompletableFuture<Suggestions> suggestBuy(CommandContext<ClientSuggestionProvider> context, SuggestionsBuilder suggestionsBuilder) {
         ChestShopItemNames itemNameMap = EdenClient.getMod(DataFetcher.class).getChestShopItemNames();
         shops.values().forEach(s -> s.stream().filter(ChestShopEntry::canBuy)
                 .map(entry -> itemNameMap.getLongName(entry.getItem()))

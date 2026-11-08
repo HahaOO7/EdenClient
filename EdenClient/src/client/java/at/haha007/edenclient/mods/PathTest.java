@@ -12,8 +12,8 @@ import at.haha007.edenclient.utils.pathing.segment.SegmentTaskAccumulator;
 import at.haha007.edenclient.utils.tasks.TaskManager;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import dev.xpple.clientarguments.arguments.CBlockPosArgument;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import at.haha007.edenclient.command.argument.ClientBlockPosArgument;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.kyori.adventure.text.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -93,7 +93,7 @@ public class PathTest {
 
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal("epathtest");
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal("epathtest");
 
         node.executes(_ -> {
             shouldRender = !shouldRender;
@@ -136,8 +136,8 @@ public class PathTest {
             return 1;
         }));
 
-        node.then(argument("pos", CBlockPosArgument.blockPos()).executes(c -> {
-            Vec3 target = Vec3.atBottomCenterOf(CBlockPosArgument.getBlockPos(c, "pos"));
+        node.then(argument("pos", ClientBlockPosArgument.blockPos()).executes(c -> {
+            Vec3 target = Vec3.atBottomCenterOf(ClientBlockPosArgument.getBlockPos(c, "pos"));
             Vec3 playerPos = PlayerUtils.getPlayer().position();
             segmentTaskAccumulator = new SegmentTaskAccumulator();
             pathSearch = PathFinder.createDefault().startSearch(playerPos, target, false, segmentTaskAccumulator::addSegment);

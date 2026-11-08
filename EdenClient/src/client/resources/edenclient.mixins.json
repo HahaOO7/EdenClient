@@ -11,14 +11,17 @@
     "ChatListenerMixin",
     "ChatScreenMixin",
     "ClientPacketListenerMixin",
+    "ClientboundCustomPayloadPacketMixin",
     "FishingHookMixin",
+    "LevelRendererMixin",
     "LivingEntityMixin",
     "LocalPlayerMixin",
     "MinecraftClientMixin",
     "MultiPlayerGameModeMixin",
     "PlayerInventoryMixin",
     "PlayerMixin",
-    "RenderTypeInvoker"
+    "RenderTypeInvoker",
+    "ServerboundCustomPayloadPacketMixin"
   ],
   "injectors": {
     "defaultRequire": 1

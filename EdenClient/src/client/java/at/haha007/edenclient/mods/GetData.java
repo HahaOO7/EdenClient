@@ -7,9 +7,9 @@ import at.haha007.edenclient.utils.PlayerUtils;
 import at.haha007.edenclient.utils.Scheduler;
 import at.haha007.edenclient.utils.screen.ShowTextScreen;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import dev.xpple.clientarguments.arguments.CBlockPosArgument;
-import dev.xpple.clientarguments.arguments.CEntityArgument;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import at.haha007.edenclient.command.argument.ClientBlockPosArgument;
+import at.haha007.edenclient.command.argument.ClientEntityArgument;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -25,18 +25,18 @@ import static at.haha007.edenclient.command.CommandManager.*;
 @Mod
 public class GetData {
     public GetData() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("egetdata");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("egetdata");
         cmd.executes(_ -> {
             PlayerUtils.sendModMessage("/egetdata [entity|block] <id>");
             return 1;
         });
-        cmd.then(literal("entity").then(argument("id", CEntityArgument.entity()).executes(ctx -> {
-            Entity entity = CEntityArgument.getEntity(ctx, "id");
+        cmd.then(literal("entity").then(argument("id", ClientEntityArgument.entity()).executes(ctx -> {
+            Entity entity = ClientEntityArgument.getEntity(ctx, "id");
             showEntityNbtScreen(entity);
             return 1;
         })));
-        cmd.then(literal("block").then(argument("id", CBlockPosArgument.blockPos()).executes(ctx -> {
-            BlockPos pos = CBlockPosArgument.getBlockPos(ctx, "id");
+        cmd.then(literal("block").then(argument("id", ClientBlockPosArgument.blockPos()).executes(ctx -> {
+            BlockPos pos = ClientBlockPosArgument.getBlockPos(ctx, "id");
             ClientLevel level = Minecraft.getInstance().level;
             if (level == null) {
                 return -1;

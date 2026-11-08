@@ -5,10 +5,10 @@ import at.haha007.edenclient.render.Renderer;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import dev.xpple.clientarguments.arguments.CBlockPosArgument;
-import dev.xpple.clientarguments.arguments.CCoordinates;
+import at.haha007.edenclient.command.argument.ClientBlockPosArgument;
+import at.haha007.edenclient.command.argument.ClientCoordinates;
 import lombok.Getter;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -85,19 +85,19 @@ public class SphereArea implements BlockArea {
         return new SphereAreaRenderer(Vec3.atCenterOf(center), radius, detail);
     }
 
-    private static SphereArea fromCommand(CommandContext<FabricClientCommandSource> context, String keyCenter, String keyRadius) {
+    private static SphereArea fromCommand(CommandContext<ClientSuggestionProvider> context, String keyCenter, String keyRadius) {
         double radius = context.getArgument(keyRadius, Double.class);
-        BlockPos center = CBlockPosArgument.getBlockPos(context, keyCenter);
+        BlockPos center = ClientBlockPosArgument.getBlockPos(context, keyCenter);
         return new SphereArea(center, radius);
     }
 
 
-    public static RequiredArgumentBuilder<FabricClientCommandSource, CCoordinates> command(
+    public static RequiredArgumentBuilder<ClientSuggestionProvider, ClientCoordinates> command(
             String keyCenter,
             String keyRadius,
-            BiConsumer<CommandContext<FabricClientCommandSource>, SphereArea> executor) {
-        RequiredArgumentBuilder<FabricClientCommandSource, CCoordinates> center = CommandManager.argument(keyCenter, CBlockPosArgument.blockPos());
-        RequiredArgumentBuilder<FabricClientCommandSource, Double> radius = CommandManager.argument(keyRadius, DoubleArgumentType.doubleArg());
+            BiConsumer<CommandContext<ClientSuggestionProvider>, SphereArea> executor) {
+        RequiredArgumentBuilder<ClientSuggestionProvider, ClientCoordinates> center = CommandManager.argument(keyCenter, ClientBlockPosArgument.blockPos());
+        RequiredArgumentBuilder<ClientSuggestionProvider, Double> radius = CommandManager.argument(keyRadius, DoubleArgumentType.doubleArg());
         radius.executes(c -> {
             SphereArea area = fromCommand(c, keyCenter, keyRadius);
             executor.accept(c, area);

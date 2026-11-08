@@ -5,7 +5,7 @@ import at.haha007.edenclient.callbacks.JoinWorldCallback;
 import at.haha007.edenclient.callbacks.PlayerTickCallback;
 import at.haha007.edenclient.utils.PlayerUtils;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -100,7 +100,7 @@ public class AutoMoss {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("eautomoss");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("eautomoss");
         cmd.executes(_ -> {
             enabled = !enabled;
             sendModMessage(enabled ? "AutoMoss enabled" : "AutoMoss disabled");

@@ -11,7 +11,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import lombok.Getter;
 import lombok.Setter;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -81,7 +81,7 @@ public class MessageIgnorer {
     }
 
     private void registerCommand(String cmd) {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal(cmd);
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal(cmd);
 
         node.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
@@ -141,7 +141,7 @@ public class MessageIgnorer {
             return 1;
         }));
 
-        LiteralArgumentBuilder<FabricClientCommandSource> predefined = literal("predefined");
+        LiteralArgumentBuilder<ClientSuggestionProvider> predefined = literal("predefined");
         for (Predefined pre : Predefined.values()) {
             predefined.then(literal(pre.getKey()).executes(_ -> {
                 boolean disable = isEnabled(pre);

@@ -8,7 +8,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import lombok.Getter;
 import lombok.Setter;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -102,7 +102,7 @@ public class Bridge {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("ebridge");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("ebridge");
         cmd.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
             sendModMessage(enabled ? "Bridge enabled" : "Bridge disabled");

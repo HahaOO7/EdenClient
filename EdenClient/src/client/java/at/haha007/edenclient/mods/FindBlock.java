@@ -8,7 +8,7 @@ import at.haha007.edenclient.utils.Scheduler;
 import at.haha007.edenclient.utils.tasks.TaskManager;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -34,7 +34,7 @@ public class FindBlock {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("efindblock");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("efindblock");
         cmd.then(argument("block", new BlockArgument()).executes(ctx ->
                 findBlock(ctx.getArgument("block", Block.class))));
 
