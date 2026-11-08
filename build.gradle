@@ -59,3 +59,8 @@ jar {
     archiveBaseName.set('EdenClient')
     archiveVersion.set(project.property("mod_version") as String)
 }
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
