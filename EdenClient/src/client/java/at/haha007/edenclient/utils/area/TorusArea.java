@@ -1,14 +1,14 @@
 package at.haha007.edenclient.utils.area;
 
 import at.haha007.edenclient.command.CommandManager;
+import at.haha007.edenclient.command.argument.ClientBlockPosArgument;
+import at.haha007.edenclient.command.argument.ClientCoordinates;
 import at.haha007.edenclient.render.Renderer;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import dev.xpple.clientarguments.arguments.CBlockPosArgument;
-import dev.xpple.clientarguments.arguments.CCoordinates;
 import lombok.Getter;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -82,21 +82,21 @@ public class TorusArea implements BlockArea {
         return new TorusAreaRenderer(Vec3.atCenterOf(center), majorRadius, minorRadius, majorSteps, minorSteps);
     }
 
-    private static TorusArea fromCommand(CommandContext<FabricClientCommandSource> context, String keyCenter, String keyMajorRadius, String keyMinorRadius) {
-        BlockPos center = CBlockPosArgument.getBlockPos(context, keyCenter);
+    private static TorusArea fromCommand(CommandContext<ClientSuggestionProvider> context, String keyCenter, String keyMajorRadius, String keyMinorRadius) {
+        BlockPos center = ClientBlockPosArgument.getBlockPos(context, keyCenter);
         double majorRadius = DoubleArgumentType.getDouble(context, keyMajorRadius);
         double minorRadius = DoubleArgumentType.getDouble(context, keyMinorRadius);
         return new TorusArea(center, majorRadius, minorRadius);
     }
 
-    public static RequiredArgumentBuilder<FabricClientCommandSource, CCoordinates> command(
+    public static RequiredArgumentBuilder<ClientSuggestionProvider, ClientCoordinates> command(
             String keyCenter,
             String keyMajorRadius,
             String keyMinorRadius,
-            BiConsumer<CommandContext<FabricClientCommandSource>, TorusArea> executor) {
-        RequiredArgumentBuilder<FabricClientCommandSource, CCoordinates> center = CommandManager.argument(keyCenter, CBlockPosArgument.blockPos());
-        RequiredArgumentBuilder<FabricClientCommandSource, Double> majorRadius = CommandManager.argument(keyMajorRadius, DoubleArgumentType.doubleArg(0));
-        RequiredArgumentBuilder<FabricClientCommandSource, Double> minorRadius = CommandManager.argument(keyMinorRadius, DoubleArgumentType.doubleArg(0));
+            BiConsumer<CommandContext<ClientSuggestionProvider>, TorusArea> executor) {
+        RequiredArgumentBuilder<ClientSuggestionProvider, ClientCoordinates> center = CommandManager.argument(keyCenter, ClientBlockPosArgument.blockPos());
+        RequiredArgumentBuilder<ClientSuggestionProvider, Double> majorRadius = CommandManager.argument(keyMajorRadius, DoubleArgumentType.doubleArg(0));
+        RequiredArgumentBuilder<ClientSuggestionProvider, Double> minorRadius = CommandManager.argument(keyMinorRadius, DoubleArgumentType.doubleArg(0));
 
         minorRadius.executes(c -> {
             TorusArea area = fromCommand(c, keyCenter, keyMajorRadius, keyMinorRadius);
