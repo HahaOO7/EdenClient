@@ -12,7 +12,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -71,7 +71,7 @@ public class ItemEsp {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal("eitemesp");
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal("eitemesp");
 
         node.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
@@ -96,11 +96,11 @@ public class ItemEsp {
                 "ItemESP allows for all items lying on the ground to be surrounded with their respective x-ray bounding boxes.");
     }
 
-    RequiredArgumentBuilder<FabricClientCommandSource, Integer> arg(String key) {
+    RequiredArgumentBuilder<ClientSuggestionProvider, Integer> arg(String key) {
         return argument(key, IntegerArgumentType.integer(0, 256));
     }
 
-    private void setColor(CommandContext<FabricClientCommandSource> c) {
+    private void setColor(CommandContext<ClientSuggestionProvider> c) {
         this.red = c.getArgument("r", Integer.class) / 256f;
         this.green = c.getArgument("g", Integer.class) / 256f;
         this.blue = c.getArgument("b", Integer.class) / 256f;

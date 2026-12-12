@@ -7,7 +7,7 @@ import at.haha007.edenclient.utils.PlayerUtils;
 import at.haha007.edenclient.utils.config.ConfigSubscriber;
 import at.haha007.edenclient.utils.config.PerWorldConfig;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -24,7 +24,7 @@ public class CheckLegit {
     public CheckLegit() {
         PerWorldConfig.get().register(this, "checkLegit");
         ConfigLoadedCallback.EVENT.register(this::updateConfig, getClass());
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("echecklegit")
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("echecklegit")
                 .executes(_ -> {
                     sendStatusMessage(Component.text("Current status: "));
                     return 1;

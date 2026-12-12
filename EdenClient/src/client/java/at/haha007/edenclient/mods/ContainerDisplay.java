@@ -18,8 +18,8 @@ import at.haha007.edenclient.utils.tasks.TaskManager;
 import at.haha007.edenclient.utils.tasks.WaitForTicksTask;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import dev.xpple.clientarguments.arguments.CBlockPosArgument;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import at.haha007.edenclient.command.argument.ClientBlockPosArgument;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -260,8 +260,8 @@ public class ContainerDisplay {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("econtainerdisplay");
-        LiteralArgumentBuilder<FabricClientCommandSource> toggle = literal("toggle");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("econtainerdisplay");
+        LiteralArgumentBuilder<ClientSuggestionProvider> toggle = literal("toggle");
         toggle.executes(_ -> {
             enabled = !enabled;
             shouldUpdate = true;
@@ -275,8 +275,8 @@ public class ContainerDisplay {
             return 1;
         }));
 
-        cmd.then(literal("debug").then(argument("pos", CBlockPosArgument.blockPos()).executes(c -> {
-            BlockPos blockPos = CBlockPosArgument.getBlockPos(c, "pos");
+        cmd.then(literal("debug").then(argument("pos", ClientBlockPosArgument.blockPos()).executes(c -> {
+            BlockPos blockPos = ClientBlockPosArgument.getBlockPos(c, "pos");
             ChunkPos chunkPos = ChunkPos.containing(blockPos);
             ContainerInfo.ChestInfo chestInfo = EdenClient.getMod(DataFetcher.class)
                     .getContainerInfo()

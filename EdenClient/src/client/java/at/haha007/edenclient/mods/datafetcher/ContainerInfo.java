@@ -15,9 +15,9 @@ import at.haha007.edenclient.utils.tasks.WaitForInventoryTask;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.logging.LogUtils;
 import lombok.experimental.Accessors;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -66,7 +66,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
+import static at.haha007.edenclient.command.CommandManager.literal;
 
 @Accessors(fluent = true)
 public class ContainerInfo {
@@ -107,8 +107,9 @@ public class ContainerInfo {
 
     private void destroy() {
         autoMode = null;
-        if (autoUpdateTask != null)
+        if (autoUpdateTask != null) {
             autoUpdateTask.cancel();
+        }
         autoUpdateTask = null;
     }
 
@@ -116,8 +117,8 @@ public class ContainerInfo {
         return autoUpdateTask != null;
     }
 
-    public LiteralArgumentBuilder<FabricClientCommandSource> registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("chestinfo");
+    public LiteralArgumentBuilder<ClientSuggestionProvider> registerCommand() {
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("chestinfo");
         cmd.then(literal("empty").executes(_ -> {
             if (autoMode != null) {
                 PlayerUtils.sendModMessage("AutoUpdate already running");
@@ -164,8 +165,9 @@ public class ContainerInfo {
                 return 1;
             }
             autoMode = null;
-            if (autoUpdateTask != null)
+            if (autoUpdateTask != null) {
                 autoUpdateTask.cancel();
+            }
             autoUpdateTask = null;
             PlayerUtils.sendModMessage("AutoUpdate disabled");
             return 1;
@@ -175,12 +177,18 @@ public class ContainerInfo {
 
 
     private void tick(LocalPlayer player) {
-        if (autoMode == null) return;
-        if (autoUpdateTask != null) return;
+        if (autoMode == null) {
+            return;
+        }
+        if (autoUpdateTask != null) {
+            return;
+        }
 
         //find nearby container that isnt already updated
         ClientLevel world = Minecraft.getInstance().level;
-        if (world == null) return;
+        if (world == null) {
+            return;
+        }
         Vec3 playerEyePosition = player.getEyePosition();
         double range = player.blockInteractionRange() + 1;
         Vec3 min = playerEyePosition.subtract(range, range, range);
@@ -205,7 +213,9 @@ public class ContainerInfo {
                 .filter(p -> world.getBlockEntity(p) instanceof BaseContainerBlockEntity)
                 .filter(filter)
                 .min(Comparator.comparingDouble(p -> Vec3.atCenterOf(p).subtract(playerEyePosition).lengthSqr()));
-        if (closest.isEmpty()) return;
+        if (closest.isEmpty()) {
+            return;
+        }
 
         BlockPos pos = closest.get();
         //check for side with air, prefering sides facing the player
@@ -215,7 +225,9 @@ public class ContainerInfo {
                 .min(Comparator.comparingDouble(p -> playerPos.distSqr(pos.relative(p))))
                 .orElse(null);
 
-        if (freeDirection == null) return;
+        if (freeDirection == null) {
+            return;
+        }
 
         //interact with block
         updatedBlocks.put(pos, System.currentTimeMillis());
@@ -250,14 +262,21 @@ public class ContainerInfo {
 
         List<ItemStack> items = sh.getItems();
         items = items.subList(0, items.size() - 36);
-        if (items.isEmpty()) lastInteractedBlock = null;
-        else updateInventory(items);
+        if (items.isEmpty()) {
+            lastInteractedBlock = null;
+        } else {
+            updateInventory(items);
+        }
     }
 
     private void updateInventory(List<ItemStack> itemStacks) {
-        if (lastInteractedBlock == null) return;
+        if (lastInteractedBlock == null) {
+            return;
+        }
         // smallest only chests and shulkerboxes!
-        if (itemStacks.size() < 27) return;
+        if (itemStacks.size() < 27) {
+            return;
+        }
 
         Level level = PlayerUtils.getPlayer().level();
         Registry<Block> registry = level.registryAccess().lookupOrThrow(BlockTags.SHULKER_BOXES.registry());
@@ -265,29 +284,6 @@ public class ContainerInfo {
 
         // Default behavior: single chests, shulkers, etc.
         storeChest(basePos, itemStacks, level, registry);
-    }
-
-    /**
-     * Viewer horizontal direction:
-     * - If we clicked a horizontal face, use that (opposite of face normal).
-     * - Otherwise, fall back to player's facing.
-     */
-    private Direction getViewerHorizontalDir() {
-        if (lastClickedDirection != null && lastClickedDirection.getAxis().isHorizontal()) {
-            return lastClickedDirection.getOpposite();
-        }
-        LocalPlayer player = PlayerUtils.getPlayer();
-        return player.getDirection();
-    }
-
-    private Direction getRightOf(Direction dir) {
-        return switch (dir) {
-            case NORTH -> Direction.EAST;
-            case SOUTH -> Direction.WEST;
-            case EAST -> Direction.SOUTH;
-            case WEST -> Direction.NORTH;
-            default -> Direction.EAST;
-        };
     }
 
     /**
@@ -366,15 +362,22 @@ public class ContainerInfo {
 
     private Stream<ItemStack> mapShulkerBox(ItemStack stack) {
         ItemContainerContents containerContents = stack.getComponents().get(DataComponents.CONTAINER);
-        if (containerContents == null || containerContents.copyOne() == ItemStack.EMPTY) return Stream.of(stack);
+        if (containerContents == null || containerContents.copyOne() == ItemStack.EMPTY) {
+            return Stream.of(stack);
+        }
         return containerContents.nonEmptyItemCopyStream();
     }
 
     private InteractionResult attackBlock(LocalPlayer player, BlockPos blockPos, Direction direction) {
         lastInteractedBlock = null;
         ClientLevel world = Minecraft.getInstance().level;
+        if (world == null) {
+            return InteractionResult.PASS;
+        }
         BlockEntity be = world.getBlockEntity(blockPos);
-        if (!(be instanceof Container)) return InteractionResult.PASS;
+        if (!(be instanceof Container)) {
+            return InteractionResult.PASS;
+        }
         LevelChunk chunk = world.getChunkAt(blockPos);
         EdenClient.getMod(Scheduler.class).scheduleSyncDelayed(() -> updateChunk(chunk), 1);
         return InteractionResult.PASS;
@@ -399,13 +402,21 @@ public class ContainerInfo {
     }
 
     private void updateChunk(LevelChunk chunk) {
-        if (chunk == null) return;
-        if (chunk.isEmpty()) return;
+        if (chunk == null) {
+            return;
+        }
+        if (chunk.isEmpty()) {
+            return;
+        }
         Map<BlockPos, BlockEntity> be = Map.copyOf(chunk.getBlockEntities());
-        if (be.isEmpty()) return;
+        if (be.isEmpty()) {
+            return;
+        }
         ChunkChestMap chunkMap = worldMap.computeIfAbsent(PlayerUtils.getCurrentWorldName(), _ -> new ChunkChestMap());
         ChestMap map = chunkMap.get(chunk.getPos());
-        if (map == null) return;
+        if (map == null) {
+            return;
+        }
         map.keySet().removeIf(Predicate.not(e -> be.containsKey(new BlockPos(e.getX(), e.getY(), e.getZ()))));
     }
 
@@ -452,9 +463,11 @@ public class ContainerInfo {
             Tag itemsCompound = tag.get("items");
             chestInfo.items = itemsCompound == null ? new ItemList() : PerWorldConfig.get().toObject(itemsCompound, ItemList.class);
 
-            String dirName = tag.getString("direction").get();
+            String dirName = tag.getString("direction").orElse("UP");
             Direction dir = Direction.byName(dirName);
-            if (dir == null) dir = Direction.NORTH;
+            if (dir == null) {
+                dir = Direction.NORTH;
+            }
             chestInfo.face = dir;
 
             return chestInfo;
@@ -486,8 +499,14 @@ public class ContainerInfo {
             ChestMap map = new ChestMap();
             tag.forEach(e -> {
                 CompoundTag c = (CompoundTag) e;
-                Vec3i bp = PerWorldConfig.get().toObject(c.get("pos"), Vec3i.class);
-                ChestInfo itemList = PerWorldConfig.get().toObject(c.get("info"), ChestInfo.class);
+                Tag pos = c.get("pos");
+                Tag info = c.get("info");
+                if (pos == null || info == null) {
+                    LogUtils.getLogger().warn("Invalid chest map entry: {}", c);
+                    return;
+                }
+                Vec3i bp = PerWorldConfig.get().toObject(pos, Vec3i.class);
+                ChestInfo itemList = PerWorldConfig.get().toObject(info, ChestInfo.class);
                 map.put(bp, itemList);
             });
             return map;
@@ -523,8 +542,14 @@ public class ContainerInfo {
             WorldChestMap map = new WorldChestMap();
             tag.forEach(e -> {
                 CompoundTag c = (CompoundTag) e;
-                Identifier worldId = PerWorldConfig.get().toObject(c.get("world"), Identifier.class);
-                ChunkChestMap chunkMap = PerWorldConfig.get().toObject(c.get("map"), ChunkChestMap.class);
+                Tag world = c.get("world");
+                Tag mapTag = c.get("map");
+                if (world == null || mapTag == null) {
+                    LogUtils.getLogger().warn("Invalid world chest map entry: {}", c);
+                    return;
+                }
+                Identifier worldId = PerWorldConfig.get().toObject(world, Identifier.class);
+                ChunkChestMap chunkMap = PerWorldConfig.get().toObject(mapTag, ChunkChestMap.class);
                 map.put(worldId, chunkMap);
             });
             return map;
@@ -555,8 +580,14 @@ public class ContainerInfo {
             ChunkChestMap map = new ChunkChestMap();
             tag.forEach(e -> {
                 CompoundTag c = (CompoundTag) e;
-                ChunkPos bp = PerWorldConfig.get().toObject(c.get("pos"), ChunkPos.class);
-                ChestMap itemList = PerWorldConfig.get().toObject(c.get("map"), ChestMap.class);
+                Tag pos = c.get("pos");
+                Tag mapTag = c.get("map");
+                if (pos == null || mapTag == null) {
+                    LogUtils.getLogger().warn("Invalid chunk chest map entry: {}", c);
+                    return;
+                }
+                ChunkPos bp = PerWorldConfig.get().toObject(pos, ChunkPos.class);
+                ChestMap itemList = PerWorldConfig.get().toObject(mapTag, ChestMap.class);
                 map.put(bp, itemList);
             });
             return map;
@@ -583,15 +614,23 @@ public class ContainerInfo {
     }
 
     private boolean matchesEmpty(BlockPos pos, ClientLevel level) {
-        if (updatedBlocks.containsKey(pos)) return false;
+        if (updatedBlocks.containsKey(pos)) {
+            return false;
+        }
         LevelChunk levelChunk = level.getChunkAt(pos);
-        if (levelChunk.isEmpty()) return false;
+        if (levelChunk.isEmpty()) {
+            return false;
+        }
         ChunkPos chunkPos = levelChunk.getPos();
         ChunkChestMap chunkMap = worldMap.computeIfAbsent(PlayerUtils.getCurrentWorldName(), _ -> new ChunkChestMap());
         ChestMap chestMap = chunkMap.get(chunkPos);
-        if (chestMap == null) return true;
+        if (chestMap == null) {
+            return true;
+        }
         ChestInfo chestInfo = chestMap.get(pos);
-        if (chestInfo == null) return true;
+        if (chestInfo == null) {
+            return true;
+        }
         return chestInfo.items.isEmpty();
     }
 

@@ -18,7 +18,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.logging.LogUtils;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minecraft.client.Minecraft;
@@ -119,7 +119,7 @@ public class Nuker {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("enuker");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("enuker");
         cmd.then(literal("distance").then(argument("distance", DoubleArgumentType.doubleArg(0, 20)).executes(c -> {
                     distance = c.getArgument("distance", Double.class);
                     PlayerUtils.sendModMessage("Nuker distance is " + distance);
@@ -197,8 +197,8 @@ public class Nuker {
                 "Nuker destroys all blocks in reach (above your feet) in minimal time.");
     }
 
-    private ArgumentBuilder<FabricClientCommandSource, ?> addCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("add");
+    private ArgumentBuilder<ClientSuggestionProvider, ?> addCommand() {
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("add");
         BuiltInRegistries.BLOCK.forEach(block -> {
             String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
             cmd.then(literal(name).executes(_ -> {
@@ -211,8 +211,8 @@ public class Nuker {
         return cmd;
     }
 
-    private ArgumentBuilder<FabricClientCommandSource, ?> removeCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("remove");
+    private ArgumentBuilder<ClientSuggestionProvider, ?> removeCommand() {
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("remove");
         cmd.then(argument("type", StringArgumentType.word()).suggests((_, builder) -> {
             for (Block block : filter) {
                 builder.suggest(BuiltInRegistries.BLOCK.getKey(block).getPath());

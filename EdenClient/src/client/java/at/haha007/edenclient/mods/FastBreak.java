@@ -6,7 +6,7 @@ import at.haha007.edenclient.callbacks.PlayerBreakBlockCallback;
 import at.haha007.edenclient.mixinterface.IMultiPlayerGameMode;
 import at.haha007.edenclient.utils.PlayerUtils;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
@@ -23,7 +23,7 @@ public class FastBreak {
     private boolean enabled = false;
 
     public FastBreak() {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal("efastbreak");
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal("efastbreak");
         node.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
             PlayerUtils.sendModMessage((enabled ? "FastBreak enabled" : "FastBreak disabled"));

@@ -12,9 +12,9 @@ import at.haha007.edenclient.utils.PlayerUtils;
 import at.haha007.edenclient.utils.config.PerWorldConfig;
 import lombok.Getter;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.network.chat.Component;
 
 import java.io.File;
@@ -40,26 +40,27 @@ public class EdenClient implements ClientModInitializer {
         //noinspection ResultOfMethodCallIgnored
         PerWorldConfig.get();
         modInitializer.initializeMods(c -> c.getAnnotation(Mod.class).required());
-        LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
-            float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
-            EdenRenderUtils.beginFrame(context.submitNodeCollector());
-            try {
-                GameRenderCallback.EVENT.invoker().render(partialTick);
-            } finally {
-                EdenRenderUtils.endFrame();
-            }
+    }
 
-            Component component = chatMessagesToHandle.poll();
-            if (component == null) return;
-            IChatComponent chat = (IChatComponent) Minecraft.getInstance().gui.hud.getChat();
-            LocalPlayer player = PlayerUtils.getPlayer();
-            ChatAddEvent event = new ChatAddEvent(player, component, chat.edenClient$getTrimmedMessages());
-            AddChatMessageCallback.EVENT.invoker().onChatAdd(event);
-            Component chatText = event.getChatText();
-            if (chatText != null && !chatText.getString().isBlank() && !event.isCanceled()) {
-                Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(chatText);
-            }
-        });
+    public static void onCollectSubmits(SubmitNodeCollector submitNodeCollector) {
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        EdenRenderUtils.beginFrame(submitNodeCollector);
+        try {
+            GameRenderCallback.EVENT.invoker().render(partialTick);
+        } finally {
+            EdenRenderUtils.endFrame();
+        }
+
+        Component component = chatMessagesToHandle.poll();
+        if (component == null) return;
+        IChatComponent chat = (IChatComponent) Minecraft.getInstance().gui.hud.getChat();
+        LocalPlayer player = PlayerUtils.getPlayer();
+        ChatAddEvent event = new ChatAddEvent(player, component, chat.edenClient$getTrimmedMessages());
+        AddChatMessageCallback.EVENT.invoker().onChatAdd(event);
+        Component chatText = event.getChatText();
+        if (chatText != null && !chatText.getString().isBlank() && !event.isCanceled()) {
+            Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(chatText);
+        }
     }
 
     public static void onJoin() {

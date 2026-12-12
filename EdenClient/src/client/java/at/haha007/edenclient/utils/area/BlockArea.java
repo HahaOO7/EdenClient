@@ -4,7 +4,7 @@ import at.haha007.edenclient.command.CommandManager;
 import at.haha007.edenclient.render.Renderer;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;

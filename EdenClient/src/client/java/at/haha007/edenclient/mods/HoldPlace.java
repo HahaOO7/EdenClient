@@ -5,7 +5,7 @@ import at.haha007.edenclient.callbacks.PlayerTickCallback;
 import at.haha007.edenclient.command.CommandManager;
 import at.haha007.edenclient.utils.PlayerUtils;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -21,7 +21,7 @@ public class HoldPlace {
     private boolean enabled = false;
     public HoldPlace() {
         PlayerTickCallback.EVENT.register(this::tick, getClass());
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = CommandManager.literal("eholdplace").executes(_ -> {
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = CommandManager.literal("eholdplace").executes(_ -> {
             enabled = !enabled;
             PlayerUtils.sendModMessage(enabled ? "Hold place enabled" : "Hold place disabled");
             return 1;

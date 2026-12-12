@@ -10,9 +10,9 @@ import at.haha007.edenclient.utils.PlayerUtils;
 import at.haha007.edenclient.utils.Scheduler;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import dev.xpple.clientarguments.arguments.CBlockPosArgument;
+import at.haha007.edenclient.command.argument.ClientBlockPosArgument;
 import at.haha007.edenclient.render.EdenColor;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -53,9 +53,9 @@ public class GetTo {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal(COMMAND_NAME);
-        cmd.then(argument("target", CBlockPosArgument.blockPos()).executes(c -> {
-            BlockPos pos = CBlockPosArgument.getBlockPos(c, "target");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal(COMMAND_NAME);
+        cmd.then(argument("target", ClientBlockPosArgument.blockPos()).executes(c -> {
+            BlockPos pos = ClientBlockPosArgument.getBlockPos(c, "target");
             getTo(pos, true, true, true);
             return 1;
         }).then(argument("tags", StringArgumentType.word()).suggests((_, b) -> {
@@ -65,7 +65,7 @@ public class GetTo {
             b.suggest("-tbp");
             return b.buildFuture();
         }).executes(c -> {
-            BlockPos pos = CBlockPosArgument.getBlockPos(c, "target");
+            BlockPos pos = ClientBlockPosArgument.getBlockPos(c, "target");
             String tags = c.getArgument("tags", String.class);
             if (!tags.startsWith("-")) {
                 PlayerUtils.sendModMessage("/getto <target> -[t,b,p]");

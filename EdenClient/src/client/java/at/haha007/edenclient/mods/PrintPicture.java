@@ -10,7 +10,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.logging.LogUtils;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
@@ -38,7 +38,7 @@ public class PrintPicture {
     private boolean legacyFormatting = true;
 
     public PrintPicture() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("eprintpicture");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("eprintpicture");
         cmd = cmd.then(literal("url").then(argument("url", StringArgumentType.greedyString()).executes(c -> {
             String url = c.getArgument("url", String.class);
             new Thread(() -> {

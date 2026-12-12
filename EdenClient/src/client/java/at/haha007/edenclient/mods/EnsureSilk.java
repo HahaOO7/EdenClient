@@ -10,7 +10,7 @@ import at.haha007.edenclient.utils.config.wrappers.BlockSet;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -71,7 +71,7 @@ public class EnsureSilk {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal("eensuresilk");
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal("eensuresilk");
         node.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
             PlayerUtils.sendModMessage((enabled ? "SilkTouch enabled" : "SilkTouch disabled"));
@@ -88,8 +88,8 @@ public class EnsureSilk {
     }
 
 
-    private ArgumentBuilder<FabricClientCommandSource, ?> addCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("add");
+    private ArgumentBuilder<ClientSuggestionProvider, ?> addCommand() {
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("add");
         BuiltInRegistries.BLOCK.forEach(block -> {
             String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
             cmd.then(literal(name).executes(_ -> {
@@ -101,8 +101,8 @@ public class EnsureSilk {
         return cmd;
     }
 
-    private ArgumentBuilder<FabricClientCommandSource, ?> removeCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("remove");
+    private ArgumentBuilder<ClientSuggestionProvider, ?> removeCommand() {
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("remove");
         cmd.then(argument("type", StringArgumentType.word()).suggests((_, builder) -> {
             for (Block block : filter) {
                 builder.suggest(BuiltInRegistries.BLOCK.getKey(block).getPath());

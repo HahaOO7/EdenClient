@@ -7,7 +7,7 @@ import at.haha007.edenclient.utils.config.ConfigSubscriber;
 import at.haha007.edenclient.utils.config.PerWorldConfig;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -43,7 +43,7 @@ public class PlaceDirection {
 
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("eplacedirection");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("eplacedirection");
         cmd.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
             PlayerUtils.sendModMessage(enabled ? "PlaceDirection enabled" : "PlaceDirection disabled");

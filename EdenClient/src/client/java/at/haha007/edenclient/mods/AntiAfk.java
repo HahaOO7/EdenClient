@@ -5,7 +5,7 @@ import at.haha007.edenclient.annotations.Mod;
 import at.haha007.edenclient.utils.PlayerUtils;
 import at.haha007.edenclient.utils.Scheduler;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
@@ -28,7 +28,7 @@ public class AntiAfk {
     private boolean modeWalk = false;
 
     public AntiAfk() {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal("eantiafk");
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal("eantiafk");
 
         node.then(literal("toggle").executes(_ -> {
             startPos = PlayerUtils.getPlayer().blockPosition();

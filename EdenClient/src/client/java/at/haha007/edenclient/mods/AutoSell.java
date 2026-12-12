@@ -11,7 +11,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
@@ -45,7 +45,7 @@ public class AutoSell {
     }
 
     private void registerCommand(String cmd) {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal(cmd);
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal(cmd);
 
         node.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
@@ -109,7 +109,7 @@ public class AutoSell {
                 "It will always toggle when your inventory is full and execute the sell-command. You can select the items you want to sell yourself.");
     }
 
-    private CompletableFuture<Suggestions> suggestRemoveItems(CommandContext<FabricClientCommandSource> clientCommandSourceCommandContext, SuggestionsBuilder suggestionsBuilder) {
+    private CompletableFuture<Suggestions> suggestRemoveItems(CommandContext<ClientSuggestionProvider> clientCommandSourceCommandContext, SuggestionsBuilder suggestionsBuilder) {
         DefaultedRegistry<Item> itemRegistry = BuiltInRegistries.ITEM;
         autoSellItems.stream().sorted(Comparator.comparing(i -> itemRegistry.getKey(i).getPath()))
                 .map(itemRegistry::getKey)

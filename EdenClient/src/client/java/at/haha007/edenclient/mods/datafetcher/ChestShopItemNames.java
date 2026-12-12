@@ -15,7 +15,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minecraft.client.player.LocalPlayer;
@@ -81,8 +81,8 @@ public class ChestShopItemNames {
         return itemNameMap.getKey(longName);
     }
 
-    public LiteralArgumentBuilder<FabricClientCommandSource> registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> mapItemNames = literal("mapitemnames");
+    public LiteralArgumentBuilder<ClientSuggestionProvider> registerCommand() {
+        LiteralArgumentBuilder<ClientSuggestionProvider> mapItemNames = literal("mapitemnames");
         mapItemNames.executes(c -> {
             sendModMessage("/datafetcher mapitemnames <start/check>");
             return 1;
@@ -145,7 +145,7 @@ public class ChestShopItemNames {
         return mapItemNames;
     }
 
-    private int executeFetchCommand(CommandContext<FabricClientCommandSource> context) {
+    private int executeFetchCommand(CommandContext<ClientSuggestionProvider> context) {
         LocalPlayer entityPlayer = PlayerUtils.getPlayer();
 
         if (nameLookupRunning) {
@@ -161,7 +161,14 @@ public class ChestShopItemNames {
 
 
         DefaultedRegistry<Item> itemRegistry = BuiltInRegistries.ITEM;
-        String[] minecraftIDs = itemRegistry.stream().map(itemRegistry::getKey).map(Identifier::toString).map(itemName -> itemName.split(":")[1]).map(itemName -> itemName.replace('_', ' ')).map(String::toLowerCase).filter(Predicate.not(itemNameMap::containsValue)).toList().toArray(new String[0]);
+        String[] minecraftIDs = itemRegistry.stream()
+                .map(itemRegistry::getKey)
+                .map(Identifier::toString)
+                .map(itemName -> itemName.split(":")[1])
+                .map(itemName -> itemName.replace('_', ' '))
+                .map(String::toLowerCase)
+                .filter(Predicate.not(itemNameMap::containsValue))
+                .toArray(String[]::new);
         sendModMessage(Component.text("Started Mapping. Mapping will take about ", NamedTextColor.GOLD)
                 .append(Component.text((minecraftIDs.length / 60 + 1) + " minutes", NamedTextColor.AQUA)));
 

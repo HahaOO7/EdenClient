@@ -12,7 +12,7 @@ import at.haha007.edenclient.utils.config.PerWorldConfig;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -23,9 +23,11 @@ import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -181,7 +183,13 @@ public class RemoveWater {
     }
 
     private boolean canPlaceAt(LocalPlayer player, ClientLevel level, BlockPos pos, ItemStack stack) {
-        return new BlockPlaceContext(level, player, InteractionHand.MAIN_HAND, stack, placementHit(pos)).canPlace();
+        return new EdenBlockPlaceContext(level, player, InteractionHand.MAIN_HAND, stack, placementHit(pos)).canPlace();
+    }
+
+    private static final class EdenBlockPlaceContext extends BlockPlaceContext {
+        private EdenBlockPlaceContext(Level level, Player player, InteractionHand hand, ItemStack stack, BlockHitResult hit) {
+            super(level, player, hand, stack, hit);
+        }
     }
 
     private static BlockHitResult placementHit(BlockPos pos) {
@@ -330,7 +338,7 @@ public class RemoveWater {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("eremovewater");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("eremovewater");
         cmd.executes(_ -> {
             toggle();
             return 1;
@@ -370,7 +378,7 @@ public class RemoveWater {
                     return 1;
                 })));
 
-        LiteralArgumentBuilder<FabricClientCommandSource> areaCmd = literal("area");
+        LiteralArgumentBuilder<ClientSuggestionProvider> areaCmd = literal("area");
         BlockArea.commands((_, blockArea) -> {
             setArea(blockArea);
             useArea = true;

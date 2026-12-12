@@ -8,7 +8,7 @@ import at.haha007.edenclient.utils.MathUtils;
 import at.haha007.edenclient.utils.config.ConfigSubscriber;
 import at.haha007.edenclient.utils.config.PerWorldConfig;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.ComponentRenderUtils;
@@ -41,7 +41,7 @@ public class AntiSpam {
     }
 
     private void registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal("eantispam");
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal("eantispam");
         node.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
             sendModMessage((enabled ? "Antispam enabled" : "Antispam disabled"));

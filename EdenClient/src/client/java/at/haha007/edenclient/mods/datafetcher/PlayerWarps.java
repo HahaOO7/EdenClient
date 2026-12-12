@@ -12,7 +12,7 @@ import at.haha007.edenclient.utils.tasks.*;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.logging.LogUtils;
 import lombok.Getter;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -45,8 +45,8 @@ public class PlayerWarps {
         PerWorldConfig.get().register(new PlayerWarpListLoader(), PlayerWarpList.class);
     }
 
-    LiteralArgumentBuilder<FabricClientCommandSource> registerCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = CommandManager.literal("playerwarps");
+    LiteralArgumentBuilder<ClientSuggestionProvider> registerCommand() {
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = CommandManager.literal("playerwarps");
         //PWARP
         cmd.then(CommandManager.fakeLiteral("shops", c -> PluginSignature.PWARP.isPluginPresent()).executes(c -> fetchPwarpData(warps, "warps", 10)).requires(c -> PluginSignature.PWARP.isPluginPresent()));
         cmd.then(CommandManager.fakeLiteral("builds", c -> PluginSignature.PWARP.isPluginPresent()).executes(c -> fetchPwarpData(warps, "builds", 12)).requires(c -> PluginSignature.PWARP.isPluginPresent()));

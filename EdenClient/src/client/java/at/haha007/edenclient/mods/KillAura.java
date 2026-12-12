@@ -10,7 +10,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -40,7 +40,7 @@ public class KillAura {
     private long counter;
 
     public KillAura() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("ekillaura");
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("ekillaura");
         cmd.then(literal("toggle").executes(_ -> {
             enabled = !enabled;
             PlayerUtils.sendModMessage(enabled ? "KillAura enabled" : "KillAura disabled");
@@ -121,8 +121,8 @@ public class KillAura {
         entityTypes.add(type);
     }
 
-    private ArgumentBuilder<FabricClientCommandSource, ?> removeCommand() {
-        LiteralArgumentBuilder<FabricClientCommandSource> cmd = literal("remove");
+    private ArgumentBuilder<ClientSuggestionProvider, ?> removeCommand() {
+        LiteralArgumentBuilder<ClientSuggestionProvider> cmd = literal("remove");
         cmd.then(argument("type", StringArgumentType.word()).suggests((_, builder) -> {
             for (EntityType<?> entity : entityTypes) {
                 builder.suggest(BuiltInRegistries.ENTITY_TYPE.getKey(entity).getPath());

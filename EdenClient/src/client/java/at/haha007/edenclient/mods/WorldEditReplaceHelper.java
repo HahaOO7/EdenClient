@@ -14,7 +14,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.logging.LogUtils;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minecraft.client.player.LocalPlayer;
@@ -51,7 +51,7 @@ public class WorldEditReplaceHelper {
     }
 
     private void registerCommand(String command) {
-        LiteralArgumentBuilder<FabricClientCommandSource> node = literal(command);
+        LiteralArgumentBuilder<ClientSuggestionProvider> node = literal(command);
 
         node.then(literal("replace").then(argument("from", StringArgumentType.word()).suggests(this::suggestValidBlocks).then(argument("to", StringArgumentType.word()).suggests(this::suggestValidBlocks)
                 .executes(c -> {
@@ -127,7 +127,9 @@ public class WorldEditReplaceHelper {
                 "Blocks like stairs, slabs, panes, walls, trapdoors, etc. can be replaced by other blocks of their type with their properties (waterlogged, shape, direction, etc.) unaffected.");
     }
 
-    private CompletableFuture<Suggestions> suggestValidBlocks(CommandContext<FabricClientCommandSource> clientCommandSourceCommandContext, SuggestionsBuilder suggestionsBuilder) {
+    private CompletableFuture<Suggestions> suggestValidBlocks(
+            CommandContext<ClientSuggestionProvider> clientCommandSourceCommandContext,
+            SuggestionsBuilder suggestionsBuilder) {
         DefaultedRegistry<Block> blockRegistry = BuiltInRegistries.BLOCK;
         blockRegistry.stream()
                 .map(blockRegistry::getKey)
