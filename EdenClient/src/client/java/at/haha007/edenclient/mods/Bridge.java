@@ -4,18 +4,19 @@ import at.haha007.edenclient.annotations.Mod;
 import at.haha007.edenclient.callbacks.JoinWorldCallback;
 import at.haha007.edenclient.callbacks.PlayerTickCallback;
 import at.haha007.edenclient.utils.PlayerUtils;
+import at.haha007.edenclient.utils.config.ConfigSubscriber;
+import at.haha007.edenclient.utils.config.PerWorldConfig;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -36,12 +37,16 @@ public class Bridge {
     @Setter
     @Getter
     private boolean enabled;
+    @ConfigSubscriber("0")
     private int range;
+    @ConfigSubscriber("1")
+    private int limit;
 
     public Bridge() {
         PlayerTickCallback.EVENT.register(this::tick, getClass());
         JoinWorldCallback.EVENT.register(this::build, getClass());
         registerCommand();
+        PerWorldConfig.get().register(this, "bridge");
     }
 
     private void tick(LocalPlayer player) {
@@ -98,6 +103,7 @@ public class Bridge {
         stream = stream.filter(p -> p.getY() == finalCenter.getY());
         stream = stream.filter(p -> level.getBlockState(p).isAir() || level.getBlockState(p).canBeReplaced());
         stream = stream.sorted(Comparator.comparingInt(p -> p.distManhattan(finalCenter)));
+        stream = stream.limit(limit);
         return stream;
     }
 
@@ -108,9 +114,14 @@ public class Bridge {
             sendModMessage(enabled ? "Bridge enabled" : "Bridge disabled");
             return 1;
         }));
-        cmd.then(literal("range").then(argument("range", IntegerArgumentType.integer(1, 10)).executes(c -> {
+        cmd.then(literal("range").then(argument("range", IntegerArgumentType.integer(0, 10)).executes(c -> {
             range = c.getArgument("range", Integer.class);
             sendModMessage("Bridge range set to " + range);
+            return 1;
+        })));
+        cmd.then(literal("limit").then(argument("limit", IntegerArgumentType.integer(1)).executes(c -> {
+            limit = c.getArgument("limit", Integer.class);
+            sendModMessage("Bridge limit per tick is " + limit);
             return 1;
         })));
 
