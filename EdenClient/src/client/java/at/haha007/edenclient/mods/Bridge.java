@@ -5,6 +5,7 @@ import at.haha007.edenclient.callbacks.JoinWorldCallback;
 import at.haha007.edenclient.callbacks.PlayerTickCallback;
 import at.haha007.edenclient.utils.PlayerUtils;
 import at.haha007.edenclient.utils.config.ConfigSubscriber;
+import at.haha007.edenclient.utils.config.PerWorldConfig;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import lombok.Getter;
@@ -38,13 +39,14 @@ public class Bridge {
     private boolean enabled;
     @ConfigSubscriber("0")
     private int range;
-    @ConfigSubscriber("5")
-    private int limit = 1;
+    @ConfigSubscriber("1")
+    private int limit;
 
     public Bridge() {
         PlayerTickCallback.EVENT.register(this::tick, getClass());
         JoinWorldCallback.EVENT.register(this::build, getClass());
         registerCommand();
+        PerWorldConfig.get().register(this, "bridge");
     }
 
     private void tick(LocalPlayer player) {
